@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal Scraper & Dashboard</title>
+    <!-- Outfit and Inter Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <h2>AuraPortal</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i> <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-tab="attendance">
+                    <i class="fa-solid fa-calendar-check"></i> <span>Attendance</span>
+                </button>
+                <button class="nav-btn" data-tab="gatepasses">
+                    <i class="fa-solid fa-door-open"></i> <span>Gate Passes</span>
+                </button>
+                <button class="nav-btn" data-tab="complaints">
+                    <i class="fa-solid fa-circle-exclamation"></i> <span>Grievances</span>
+                </button>
+                <button class="nav-btn" data-tab="incidents">
+                    <i class="fa-solid fa-triangle-exclamation"></i> <span>Incidents</span>
+                </button>
+                <button class="nav-btn" data-tab="profile">
+                    <i class="fa-solid fa-user-graduate"></i> <span>Student Profile</span>
+                </button>
+                <button class="nav-btn" data-tab="settings">
+                    <i class="fa-solid fa-sliders"></i> <span>Control Panel</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="pulse-dot" id="status-dot"></span>
+                    <span id="status-text">Checking Session...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="header-title">
+                    <h1 id="page-title">Academic Dashboard</h1>
+                    <p id="page-subtitle">Welcome back to your academic data center</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="btn-sync">
+                        <i class="fa-solid fa-arrows-rotate"></i> Sync Data
+                    </button>
+                    <button class="btn btn-accent" id="btn-login-trigger">
+                        <i class="fa-solid fa-key"></i> Authenticate Session
+                    </button>
+                </div>
+            </header>
+
+            <!-- Loading Spinner Overlay -->
+            <div class="loader-overlay hidden" id="loader-overlay">
+                <div class="loader"></div>
+                <p id="loader-msg">Fetching portal data...</p>
+            </div>
+
+            <!-- Tab: Dashboard -->
+            <section class="tab-panel active" id="tab-dashboard">
+                <!-- Overview Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon attendance-icon">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Average Attendance</h3>
+                            <div class="stat-value" id="dash-avg-attendance">--%</div>
+                            <p class="stat-desc" id="dash-attendance-status">No data synchronized</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon cgpa-icon">
+                            <i class="fa-solid fa-door-open"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Gate Passes</h3>
+                            <div class="stat-value" id="dash-gatepass-count">--</div>
+                            <p class="stat-desc" id="dash-gatepass-desc">0 Active Pass(es)</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon complaints-icon">
+                            <i class="fa-solid fa-ticket"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Active Grievances</h3>
+                            <div class="stat-value" id="dash-complaints-count">--</div>
+                            <p class="stat-desc" id="dash-complaints-pending">0 Pending</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon cgpa-icon">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Reported Incidents</h3>
+                            <div class="stat-value" id="dash-incidents-count">--</div>
+                            <p class="stat-desc" id="dash-incidents-desc">0 Incident(s) logged</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Layout Columns -->
+                <div class="dashboard-columns">
+                    <!-- Column 1: Attendance Quick view -->
+                    <div class="dashboard-col col-7">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Attendance Threshold Warning</h2>
+                                <span class="badge badge-warning">Target: 75%</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="attendance-progress-list" id="dash-attendance-list">
+                                    <p class="empty-state">No attendance data synchronized. Press Sync Data.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Profile Summary & Grievance Quick View -->
+                    <div class="dashboard-col col-5">
+                        <div class="card profile-summary-card">
+                            <div class="card-body text-center">
+                                <div class="profile-avatar">
+                                    <i class="fa-solid fa-user-astronaut"></i>
+                                </div>
+                                <h2 id="dash-student-name">Loading...</h2>
+                                <p class="text-muted" id="dash-student-roll">AM.EN.U4CSE23101</p>
+                                <hr class="divider">
+                                <div class="profile-details-mini">
+                                    <div>
+                                        <span class="label">Branch</span>
+                                        <span class="value" id="dash-student-dept">Computer Science</span>
+                                    </div>
+                                    <div>
+                                        <span class="label">Semester</span>
+                                        <span class="value" id="dash-student-sem">S6</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Attendance Details -->
+            <section class="tab-panel" id="tab-attendance">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Course Wise Attendance Status</h2>
+                        <p class="text-muted">Parsed from standard portal student tables</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="attendance-detail-table">
+                                <thead>
+                                    <tr>
+                                        <th>Course Code</th>
+                                        <th>Course Title</th>
+                                        <th>Classes Attended</th>
+                                        <th>Total Classes</th>
+                                        <th>Percentage</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance-tbody">
+                                    <tr>
+                                        <td colspan="6" class="text-center">No attendance data. Click "Sync Data".</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Gatepasses -->
+            <section class="tab-panel" id="tab-gatepasses">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Gatepass Outpass/Homepass History</h2>
+                        <p class="text-muted">Displays hostel outpass permissions and level approvals</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="gatepass-detail-table">
+                                <thead>
+                                    <tr>
+                                        <th>Pass ID</th>
+                                        <th>Pass Name</th>
+                                        <th>From Time</th>
+                                        <th>To Time</th>
+                                        <th>Level Status</th>
+                                        <th>Final Status</th>
+                                        <th>Created On</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gatepass-tbody">
+                                    <tr>
+                                        <td colspan="7" class="text-center">No gatepass records found. Click "Sync Data".</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Complaints -->
+            <section class="tab-panel" id="tab-complaints">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Registered Complaints & Grievance Records</h2>
+                        <p class="text-muted">Displays feedback tickets parsed from the portal</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="complaints-detail-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Date Filed</th>
+                                        <th>Grievance Description</th>
+                                        <th>Status</th>
+                                        <th>Action Taken / Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="complaints-tbody">
+                                    <tr>
+                                        <td colspan="5" class="text-center">No complaints records found. Click "Sync Data".</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Incidents -->
+            <section class="tab-panel" id="tab-incidents">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Reported Incidents & Action Log</h2>
+                        <p class="text-muted">Hostel disciplinary or property incidents registry</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="incidents-detail-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sl No.</th>
+                                        <th>Incident Title</th>
+                                        <th>Incident Type</th>
+                                        <th>Incident Date</th>
+                                        <th>Reported On</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="incidents-tbody">
+                                    <tr>
+                                        <td colspan="5" class="text-center">No incident records found. Click "Sync Data".</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Full Profile -->
+            <section class="tab-panel" id="tab-profile">
+                <div class="card profile-full-card">
+                    <div class="card-header">
+                        <h2>Official Portal Student Record</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="profile-grid">
+                            <div class="profile-field">
+                                <span class="profile-field-label">Student Full Name</span>
+                                <div class="profile-field-val" id="profile-name">Johnathan Doe</div>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-field-label">Roll Number</span>
+                                <div class="profile-field-val" id="profile-roll">AM.EN.U4CSE23101</div>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-field-label">Institutional Email ID</span>
+                                <div class="profile-field-val" id="profile-email">johnathandoe@am.students.amrita.edu</div>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-field-label">Current Academic Semester</span>
+                                <div class="profile-field-val" id="profile-sem">S6</div>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-field-label">Academic Program</span>
+                                <div class="profile-field-val" id="profile-program">B.Tech Computer Science</div>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-field-label">Engineering Department</span>
+                                <div class="profile-field-val" id="profile-dept">Computer Science and Engineering</div>
+                            </div>
+                            <div class="profile-field">
+                                <span class="profile-field-label">Cumulative GPA (CGPA)</span>
+                                <div class="profile-field-val text-glow" id="profile-cgpa">8.92</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Settings / Control Panel -->
+            <section class="tab-panel" id="tab-settings">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Portal Client Configuration</h2>
+                        <p class="text-muted">Configure the scraping behavior and testing options</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="settings-form">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <span class="setting-title">Enable Mock Mode</span>
+                                    <span class="setting-desc">Simulate a student account and scrape operations offline without requiring credentials or opening Playwright chromium instance. Highly recommended for demonstration.</span>
+                                </div>
+                                <div class="setting-control">
+                                    <label class="switch">
+                                        <input type="checkbox" id="settings-mock-toggle" checked>
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <hr class="divider">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <span class="setting-title">Reset Cookies & Session</span>
+                                    <span class="setting-desc">Deletes stored cookies and requires interactive login window authentication.</span>
+                                </div>
+                                <div class="setting-control">
+                                    <button class="btn btn-secondary text-danger" id="btn-clear-session">
+                                        <i class="fa-solid fa-trash-can"></i> De-authenticate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-20">
+                    <div class="card-header">
+                        <h2>Architecture Documentation Summary</h2>
+                    </div>
+                    <div class="card-body text-muted">
+                        <p>This demo leverages <strong>Playwright</strong> to handle Amrita Portal's Microsoft SSO flow. The login page (<code>my.amrita.edu</code>) redirects to Microsoft's secure login servers. Because entering credentials automatically is highly fragile, this application uses the <strong>Interactive Session pattern</strong>:</p>
+                        <ol class="doc-list">
+                            <li>The user initiates session creation via the backend API.</li>
+                            <li>The backend opens an interactive Playwright chromium browser window.</li>
+                            <li>The user logs in securely using their actual Microsoft student credentials (including MFA if required).</li>
+                            <li>Once login succeeds and redirects to Amrita's student portal domain, the backend captures the cookie storage state (containing the <code>PHPSESSID</code> token).</li>
+                            <li>The browser closes, and the session token is stored. Subsequence scrapes run 100% headless using this token, matching standard web sessions perfectly until expiration.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message">Notification message goes here</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
