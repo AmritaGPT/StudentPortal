@@ -119,6 +119,26 @@ def get_status():
     }
 
 
+@app.get("/api/health")
+def health_check():
+    """Health check for monitoring system status and cached JSON data files."""
+    caches = {
+        "profile": os.path.exists(PROFILE_CACHE_PATH),
+        "attendance": os.path.exists(ATTENDANCE_CACHE_PATH),
+        "complaints": os.path.exists(COMPLAINTS_CACHE_PATH),
+        "gatepass": os.path.exists(GATEPASS_CACHE_PATH),
+        "incidents": os.path.exists(INCIDENTS_CACHE_PATH),
+    }
+    return {
+        "status": "healthy",
+        "service": "Amrita Student Portal Scraper API",
+        "version": "1.1.0",
+        "mock_mode": client.is_mock_mode(),
+        "caches_initialized": caches
+    }
+
+
+
 @app.post("/api/settings")
 def update_settings(settings: ModeSettings):
     """Sets whether client operates in simulated (mock) or live (playwright browser) mode."""
